@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>사주명리학 — 운명의 나침반</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;600;700;900&family=Noto+Sans+KR:wght@300;400;500&family=Cinzel+Decorative:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0a0805;
+      --rice: #f5f0e8;
+      --gold: #c9973a;
+      --gold-light: #e8c46a;
+      --gold-pale: #f7e8c0;
+      --red: #9b2335;
+      --red-light: #c13a4a;
+      --teal: #1a5c6e;
+      --teal-light: #2a8a9e;
+      --wood: #4a3728;
+      --wood-light: #7a5c42;
+      --fire: #c13a4a;
+      --earth: #c9973a;
+      --metal: #8a9aaa;
+      --water: #1a5c6e;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--ink);
+      color: var(--rice);
+      font-family: 'Noto Serif KR', serif;
+      overflow-x: hidden;
+      cursor: default;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--ink); }
+    ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 3px; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.2rem 3rem;
+      background: linear-gradient(to bottom, rgba(10,8,5,0.95), transparent);
+      backdrop-filter: blur(2px);
+    }
+    .nav-brand {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1.1rem;
+      color: var(--gold);
+      letter-spacing: 0.05em;
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--rice);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-weight: 300;
+      letter-spacing: 0.08em;
+      opacity: 0.75;
+      transition: opacity 0.3s, color 0.3s;
+    }
+    .nav-links a:hover { opacity: 1; color: var(--gold-light); }
+
+    /* ── HERO ── */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6rem 2rem 4rem;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 40%, rgba(201,151,58,0.08) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 20% 80%, rgba(26,92,110,0.15) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 40% at 80% 20%, rgba(155,35,53,0.12) 0%, transparent 60%);
+    }
+
+    /* Rotating trigram ring */
+    .trigram-ring {
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      animation: slowRotate 60s linear infinite;
+      opacity: 0.06;
+    }
+    @keyframes slowRotate {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to   { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    .hero-eyebrow {
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 300;
+      letter-spacing: 0.4em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeUp 1s 0.3s forwards;
+    }
+
+    .hero-title {
+      font-size: clamp(3.5rem, 10vw, 8rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--rice);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 1s 0.5s forwards;
+    }
+    .hero-title span { color: var(--gold); }
+
+    .hero-subtitle {
+      font-size: clamp(1rem, 2vw, 1.3rem);
+      font-weight: 300;
+      color: rgba(245,240,232,0.65);
+      max-width: 560px;
+      line-height: 1.8;
+      margin-bottom: 3rem;
+      opacity: 0;
+      animation: fadeUp 1s 0.7s forwards;
+    }
+
+    .hero-pillars {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 4rem;
+      opacity: 0;
+      animation: fadeUp 1s 0.9s forwards;
+    }
+    .pillar-badge {
+      width: 72px;
+      height: 88px;
+      border: 1px solid rgba(201,151,58,0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: all 0.4s;
+      position: relative;
+      overflow: hidden;
+    }
+    .pillar-badge::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(201,151,58,0.08), transparent);
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+    .pillar-badge:hover { border-color: var(--gold); transform: translateY(-4px); }
+    .pillar-badge:hover::before { opacity: 1; }
+    .pillar-char { font-size: 1.8rem; color: var(--gold-light); }
+    .pillar-label { font-size: 0.6rem; font-family: 'Noto Sans KR', sans-serif; color: rgba(245,240,232,0.5); letter-spacing: 0.1em; }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0;
+      animation: fadeUp 1s 1.4s forwards;
+    }
+    .scroll-hint span {
+      font-size: 0.65rem;
+      font-family: 'Noto Sans KR', sans-serif;
+      letter-spacing: 0.3em;
+      color: rgba(245,240,232,0.35);
+    }
+    .scroll-line {
+      width: 1px;
+      height: 48px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+    @keyframes scrollPulse {
+      0%,100% { opacity: 0.3; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(1.1); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── SECTION BASE ── */
+    section {
+      position: relative;
+      padding: 7rem 2rem;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .section-tag {
+      font-size: 0.7rem;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-weight: 300;
+      letter-spacing: 0.4em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+      display: block;
+    }
+    .section-title {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 1.5rem;
+      color: var(--rice);
+    }
+    .section-title em { font-style: normal; color: var(--gold); }
+    .section-body {
+      font-size: 1rem;
+      font-weight: 300;
+      line-height: 2;
+      color: rgba(245,240,232,0.72);
+      max-width: 660px;
+    }
+
+    .divider {
+      width: 60px;
+      height: 1px;
+      background: var(--gold);
+      margin: 2rem 0;
+      position: relative;
+    }
+    .divider::after {
+      content: '◆';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 0.6rem;
+      color: var(--gold);
+      background: var(--ink);
+      padding: 0 6px;
+    }
+
+    /* ── INTRO (음양오행) ── */
+    #intro { background: linear-gradient(to bottom, var(--ink), #0f0c08); }
+
+    .yinyang-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+      margin-top: 4rem;
+    }
+
+    .yinyang-visual {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3rem;
+    }
+
+    /* Yin-Yang SVG symbol */
+    .yinyang-symbol {
+      width: 200px;
+      height: 200px;
+      animation: slowRotate 20s linear infinite;
+      filter: drop-shadow(0 0 20px rgba(201,151,58,0.3));
+    }
+
+    .five-elements {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.8rem;
+      width: 100%;
+    }
+    .element-card {
+      padding: 1rem 0.5rem;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.07);
+      transition: all 0.35s;
+      position: relative;
+      overflow: hidden;
+    }
+    .element-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      transition: transform 0.35s;
+      transform: scaleX(0);
+    }
+    .element-card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.15); }
+    .element-card:hover::before { transform: scaleX(1); }
+
+    .element-card.wood { --ec: var(--wood-light); }
+    .element-card.fire { --ec: var(--fire); }
+    .element-card.earth { --ec: var(--earth); }
+    .element-card.metal { --ec: var(--metal); }
+    .element-card.water { --ec: var(--water); }
+    .element-card::before { background: var(--ec); }
+
+    .element-icon { font-size: 1.6rem; margin-bottom: 0.5rem; }
+    .element-name { font-size: 0.9rem; color: var(--ec); font-weight: 600; }
+    .element-desc { font-size: 0.62rem; font-family: 'Noto Sans KR', sans-serif; color: rgba(245,240,232,0.45); margin-top: 0.3rem; letter-spacing: 0.05em; }
+
+    /* ── STEMS & BRANCHES ── */
+    #stems {
+      background: linear-gradient(to bottom, #0f0c08, #0a0805);
+    }
+    .stems-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      margin-top: 4rem;
+    }
+    .stems-panel h3 {
+      font-size: 1.3rem;
+      color: var(--gold);
+      margin-bottom: 1.5rem;
+      font-weight: 600;
+    }
+    .stems-list {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.6rem;
+    }
+    .stem-item {
+      aspect-ratio: 1;
+      border: 1px solid rgba(201,151,58,0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.2rem;
+      cursor: default;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .stem-item:hover {
+      border-color: var(--gold);
+      background: rgba(201,151,58,0.08);
+    }
+    .stem-char { font-size: 1.4rem; color: var(--rice); }
+    .stem-name { font-size: 0.55rem; font-family: 'Noto Sans KR', sans-serif; color: rgba(245,240,232,0.45); }
+    .stem-element { 
+      position: absolute;
+      top: 3px; right: 4px;
+      font-size: 0.5rem;
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+    .stem-item.w .stem-element { color: var(--wood-light); }
+    .stem-item.f .stem-element { color: var(--fire); }
+    .stem-item.e .stem-element { color: var(--earth); }
+    .stem-item.m .stem-element { color: var(--metal); }
+    .stem-item.wa .stem-element { color: var(--teal-light); }
+
+    .branch-list {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0.5rem;
+    }
+    .branch-item {
+      aspect-ratio: 0.8;
+      border: 1px solid rgba(201,151,58,0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.15rem;
+      cursor: default;
+      transition: all 0.3s;
+    }
+    .branch-item:hover {
+      border-color: var(--gold);
+      background: rgba(201,151,58,0.08);
+    }
+    .branch-char { font-size: 1.2rem; color: var(--rice); }
+    .branch-animal { font-size: 0.65rem; }
+    .branch-name { font-size: 0.5rem; font-family: 'Noto Sans KR', sans-serif; color: rgba(245,240,232,0.45); }
+
+    /* ── SAJUPALJJA ── */
+    #sajupaljja {
+      background: linear-gradient(to bottom, #0a0805, #0d0a07);
+    }
+    .sajupaljja-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 4rem;
+      align-items: start;
+      margin-top: 4rem;
+    }
+
+    .chart-demo {
+      border: 1px solid rgba(201,151,58,0.25);
+      padding: 2rem;
+      position: relative;
+    }
+    .chart-demo::before {
+      content: '命';
+      position: absolute;
+      top: -1.2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      padding: 0 1rem;
+      font-size: 1.5rem;
+      color: var(--gold);
+    }
+
+    .chart-row {
+      display: grid;
+      grid-template-columns: 80px repeat(4, 1fr);
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+      align-items: center;
+    }
+    .chart-label {
+      font-size: 0.7rem;
+      font-family: 'Noto Sans KR', sans-serif;
+      color: rgba(245,240,232,0.45);
+      text-align: right;
+      padding-right: 0.8rem;
+    }
+    .chart-cell {
+      background: rgba(201,151,58,0.06);
+      border: 1px solid rgba(201,151,58,0.15);
+      padding: 0.8rem 0.4rem;
+      text-align: center;
+      transition: all 0.3s;
+    }
+    .chart-cell:hover { background: rgba(201,151,58,0.12); border-color: rgba(201,151,58,0.4); }
+    .chart-cell .main-char { font-size: 1.4rem; color: var(--rice); display: block; }
+    .chart-cell .sub-text { font-size: 0.55rem; font-family: 'Noto Sans KR', sans-serif; color: rgba(245,240,232,0.45); }
+    .chart-header-row .chart-cell {
+      background: rgba(201,151,58,0.1);
+      border-color: rgba(201,151,58,0.3);
+    }
+    .chart-header-row .chart-cell span { font-size: 0.7rem; font-family: 'Noto Sans KR', sans-serif; color: var(--gold); }
+
+    .pillar-info {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+    .info-card {
+      padding: 1.2rem;
+      border: 1px solid rgba(255,255,255,0.07);
+      background: rgba(255,255,255,0.02);
+    }
+    .info-card h4 {
+      font-size: 0.8rem;
+      color: var(--gold);
+      margin-bottom: 0.6rem;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-weight: 500;
+    }
+    .info-card p {
+      font-size: 0.8rem;
+      color: rgba(245,240,232,0.6);
+      line-height: 1.7;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-weight: 300;
+    }
+
+    /* ── DAEWOON ── */
+    #daewoon {
+      background: linear-gradient(to bottom, #0d0a07, #0a0805);
+    }
+    .daewoon-track {
+      display: flex;
+      gap: 0;
+      margin-top: 3rem;
+      overflow-x: auto;
+      padding-bottom: 1rem;
+    }
+    .daewoon-track::-webkit-scrollbar { height: 4px; }
+    .daewoon-item {
+      flex: 0 0 110px;
+      border: 1px solid rgba(201,151,58,0.2);
+      border-right: none;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      transition: all 0.3s;
+      position: relative;
+    }
+    .daewoon-item:last-child { border-right: 1px solid rgba(201,151,58,0.2); }
+    .daewoon-item:hover { background: rgba(201,151,58,0.07); }
+    .daewoon-item.highlight {
+      background: rgba(201,151,58,0.1);
+      border-color: rgba(201,151,58,0.5);
+    }
+    .daewoon-item.highlight::after {
+      content: '현재';
+      position: absolute;
+      top: -1.2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.6rem;
+      font-family: 'Noto Sans KR', sans-serif;
+      color: var(--gold);
+      background: var(--ink);
+      padding: 2px 8px;
+      white-space: nowrap;
+    }
+    .daewoon-age {
+      font-size: 0.65rem;
+      font-family: 'Noto Sans KR', sans-serif;
+      color: rgba(245,240,232,0.45);
+      margin-bottom: 0.6rem;
+    }
+    .daewoon-stem { font-size: 1.3rem; color: var(--gold-light); display: block; }
+    .daewoon-branch { font-size: 1.3rem; color: var(--rice); display: block; margin-top: 0.2rem; }
+    .daewoon-energy {
+      font-size: 0.6rem;
+      font-family: 'Noto Sans KR', sans-serif;
+      color: rgba(245,240,232,0.4);
+      margin-top: 0.5rem;
+    }
+
+    .daewoon-desc {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+    .desc-item {
+      padding: 1.5rem;
+      border-top: 2px solid var(--gold);
+      background: rgba(201,151,58,0.03);
+    }
+    .desc-item h4 {
+      font-size: 0.9rem;
+      color: var(--gold);
+      margin-bottom: 0.8rem;
+    }
+    .desc-item p {
+      font-size: 0.82rem;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-weight: 300;
+      color: rgba(245,240,232,0.6);
+      line-height: 1.8;
+    }
+
+    /* ── TWELVE PALACES ── */
+    #palaces {
+      background: linear-gradient(to bottom, #0a0805, #0f0c08);
+    }
+    .palace-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      margin-top: 3rem;
+      background: rgba(201,151,58,0.1);
+    }
+    .palace-cell {
+      background: var(--ink);
+      padding: 1.5rem 1rem;
+      transition: all 0.3s;
+      cursor: default;
+    }
+    .palace-cell:hover {
+      background: rgba(201,151,58,0.05);
+    }
+    .palace-num {
+      font-size: 0.6rem;
+      font-family: 'Noto Sans KR', sans-serif;
+      color: rgba(201,151,58,0.5);
+      margin-bottom: 0.3rem;
+    }
+    .palace-name { font-size: 1rem; color: var(--gold); margin-bottom: 0.4rem; }
+    .palace-desc {
+      font-size: 0.75rem;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-weight: 300;
+      color: rgba(245,240,232,0.55);
+      line-height: 1.7;
+    }
+
+    /* ── GLOSSARY ── */
+    #glossary {
+      background: linear-gradient(to bottom, #0f0c08, #0a0805);
+    }
+    .glossary-list {
+      margin-top: 3rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+    }
+    .glossary-item {
+      padding: 1.2rem 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      display: flex;
+      gap: 1.5rem;
+      align-items: baseline;
+      transition: background 0.25s;
+    }
+    .glossary-item:nth-child(odd) { border-right: 1px solid rgba(255,255,255,0.05); }
+    .glossary-item:hover { background: rgba(201,151,58,0.04); }
+    .glossary-term {
+      font-size: 1rem;
+      color: var(--gold);
+      min-width: 80px;
+      flex-shrink: 0;
+    }
+    .glossary-def {
+      font-size: 0.82rem;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-weight: 300;
+      color: rgba(245,240,232,0.6);
+      line-height: 1.7;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #050402;
+      padding: 4rem 2rem;
+      text-align: center;
+      border-top: 1px solid rgba(201,151,58,0.1);
+    }
+    .footer-brand {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1.5rem;
+      color: var(--gold);
+      margin-bottom: 1rem;
+    }
+    .footer-text {
+      font-size: 0.8rem;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-weight: 300;
+      color: rgba(245,240,232,0.35);
+      line-height: 2;
+    }
+    .footer-ornament {
+      font-size: 1.5rem;
+      color: rgba(201,151,58,0.3);
+      margin: 1.5rem 0;
+      letter-spacing: 0.5rem;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+      .yinyang-layout { grid-template-columns: 1fr; }
+      .stems-grid { grid-template-columns: 1fr; }
+      .sajupaljja-layout { grid-template-columns: 1fr; }
+      .daewoon-desc { grid-template-columns: 1fr; }
+      .palace-grid { grid-template-columns: repeat(2, 1fr); }
+      .glossary-list { grid-template-columns: 1fr; }
+      .glossary-item:nth-child(odd) { border-right: none; }
+      .pillar-info { grid-template-columns: 1fr; }
+      .hero-pillars { gap: 0.5rem; }
+      .pillar-badge { width: 60px; height: 72px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-brand">命理</a>
+  <ul class="nav-links">
+    <li><a href="#intro">음양오행</a></li>
+    <li><a href="#stems">천간지지</a></li>
+    <li><a href="#sajupaljja">사주팔자</a></li>
+    <li><a href="#daewoon">운세</a></li>
+    <li><a href="#palaces">십이궁</a></li>
+    <li><a href="#glossary">용어집</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+
+  <!-- Rotating trigram ring -->
+  <svg class="trigram-ring" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="200" cy="200" r="195" stroke="#c9973a" stroke-width="0.5"/>
+    <circle cx="200" cy="200" r="160" stroke="#c9973a" stroke-width="0.5" stroke-dasharray="4 4"/>
+    <!-- 8 trigrams around the circle -->
+    <text x="200" y="24" text-anchor="middle" fill="#c9973a" font-size="22" font-family="serif">☰</text>
+    <text x="338" y="75" text-anchor="middle" fill="#c9973a" font-size="22" font-family="serif">☱</text>
+    <text x="386" y="210" text-anchor="middle" fill="#c9973a" font-size="22" font-family="serif">☲</text>
+    <text x="338" y="340" text-anchor="middle" fill="#c9973a" font-size="22" font-family="serif">☳</text>
+    <text x="200" y="390" text-anchor="middle" fill="#c9973a" font-size="22" font-family="serif">☷</text>
+    <text x="50" y="340" text-anchor="middle" fill="#c9973a" font-size="22" font-family="serif">☵</text>
+    <text x="10" y="210" text-anchor="middle" fill="#c9973a" font-size="22" font-family="serif">☴</text>
+    <text x="55" y="75" text-anchor="middle" fill="#c9973a" font-size="22" font-family="serif">☶</text>
+    <!-- 한자 방위 -->
+    <text x="200" y="55" text-anchor="middle" fill="#c9973a" font-size="11" font-family="serif" opacity="0.6">乾</text>
+    <text x="352" y="88" text-anchor="middle" fill="#c9973a" font-size="11" font-family="serif" opacity="0.6">兌</text>
+    <text x="370" y="210" text-anchor="middle" fill="#c9973a" font-size="11" font-family="serif" opacity="0.6">離</text>
+    <text x="352" y="328" text-anchor="middle" fill="#c9973a" font-size="11" font-family="serif" opacity="0.6">震</text>
+    <text x="200" y="368" text-anchor="middle" fill="#c9973a" font-size="11" font-family="serif" opacity="0.6">坤</text>
+    <text x="40" y="328" text-anchor="middle" fill="#c9973a" font-size="11" font-family="serif" opacity="0.6">坎</text>
+    <text x="28" y="210" text-anchor="middle" fill="#c9973a" font-size="11" font-family="serif" opacity="0.6">巽</text>
+    <text x="44" y="88" text-anchor="middle" fill="#c9973a" font-size="11" font-family="serif" opacity="0.6">艮</text>
+  </svg>
+
+  <p class="hero-eyebrow">Four Pillars of Destiny · 東洋의 지혜</p>
+
+  <h1 class="hero-title">사주<span>명리학</span></h1>
+
+  <p class="hero-subtitle">
+    생년·월·일·시의 네 기둥으로 인간의 본성과 운명의 흐름을 읽는<br>
+    수천 년의 동양 철학
+  </p>
+
+  <div class="hero-pillars">
+    <div class="pillar-badge">
+      <span class="pillar-char">年</span>
+      <span class="pillar-label">년주</span>
+    </div>
+    <div class="pillar-badge">
+      <span class="pillar-char">月</span>
+      <span class="pillar-label">월주</span>
+    </div>
+    <div class="pillar-badge">
+      <span class="pillar-char">日</span>
+      <span class="pillar-label">일주</span>
+    </div>
+    <div class="pillar-badge">
+      <span class="pillar-char">時</span>
+      <span class="pillar-label">시주</span>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <span>SCROLL</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- INTRO: 음양오행 -->
+<section id="intro">
+  <div class="container">
+    <span class="section-tag">Foundation · 기초</span>
+    <h2 class="section-title">음양오행 —<br><em>宇宙의 두 원리와 다섯 기운</em></h2>
+    <div class="divider"></div>
+    <p class="section-body">
+      명리학의 가장 근본은 음양(陰陽)과 오행(五行)입니다. 우주의 모든 현상은 음과 양의 끊임없는 교차, 그리고 목·화·토·금·수 다섯 기운의 순환으로 설명됩니다.
+    </p>
+
+    <div class="yinyang-layout">
+      <div class="yinyang-visual">
+        <!-- Yin-Yang SVG -->
+        <svg class="yinyang-symbol" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="yangGrad" cx="50%" cy="30%" r="60%">
+              <stop offset="0%" stop-color="#e8c46a"/>
+              <stop offset="100%" stop-color="#c9973a"/>
+            </radialGradient>
+            <radialGradient id="yinGrad" cx="50%" cy="70%" r="60%">
+              <stop offset="0%" stop-color="#2a3a4a"/>
+              <stop offset="100%" stop-color="#0a0805"/>
+            </radialGradient>
+          </defs>
+          <!-- Outer ring -->
+          <circle cx="100" cy="100" r="98" fill="none" stroke="#c9973a" stroke-width="1" opacity="0.6"/>
+          <!-- White half -->
+          <path d="M100,2 A98,98 0 0,1 100,198 A49,49 0 0,1 100,100 A49,49 0 0,0 100,2 Z" fill="url(#yangGrad)" opacity="0.9"/>
+          <!-- Black half -->
+          <path d="M100,2 A98,98 0 0,0 100,198 A49,49 0 0,0 100,100 A49,49 0 0,1 100,2 Z" fill="url(#yinGrad)" opacity="0.9"/>
+          <!-- Small circles -->
+          <circle cx="100" cy="51" r="24" fill="url(#yinGrad)" opacity="0.9"/>
+          <circle cx="100" cy="149" r="24" fill="url(#yangGrad)" opacity="0.9"/>
+          <circle cx="100" cy="51" r="7" fill="#c9973a" opacity="0.7"/>
+          <circle cx="100" cy="149" r="7" fill="#1a1a1a" opacity="0.7"/>
+        </svg>
+
+        <div class="five-elements">
+          <div class="element-card wood">
+            <div class="element-icon">🌳</div>
+            <div class="element-name">木</div>
+            <div class="element-desc">목 · 나무</div>
+          </div>
+          <div class="element-card fire">
+            <div class="element-icon">🔥</div>
+            <div class="element-name">火</div>
+            <div class="element-desc">화 · 불</div>
+          </div>
+          <div class="element-card earth">
+            <div class="element-icon">⛰️</div>
+            <div class="element-name">土</div>
+            <div class="element-desc">토 · 흙</div>
+          </div>
+          <div class="element-card metal">
+            <div class="element-icon">⚔️</div>
+            <div class="element-name">金</div>
+            <div class="element-desc">금 · 쇠</div>
+          </div>
+          <div class="element-card water">
+            <div class="element-icon">🌊</div>
+            <div class="element-name">水</div>
+            <div class="element-desc">수 · 물</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="font-size:1.2rem; color:var(--gold); margin-bottom:1.5rem;">음양(陰陽)의 원리</h3>
+        <p style="font-size:0.9rem; font-family:'Noto Sans KR',sans-serif; font-weight:300; color:rgba(245,240,232,0.7); line-height:2; margin-bottom:2rem;">
+          음(陰)은 달·밤·여성·수동·고요함을, 양(陽)은 해·낮·남성·능동·활발함을 상징합니다. 이 두 기운은 대립하는 것이 아니라 서로를 포함하고 끊임없이 변화하며 균형을 이룹니다.
+        </p>
+
+        <h3 style="font-size:1.2rem; color:var(--gold); margin-bottom:1.5rem;">오행(五行)의 상생·상극</h3>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.5rem;">
+          <div style="padding:1.2rem; border:1px solid rgba(201,151,58,0.2); background:rgba(201,151,58,0.04);">
+            <h4 style="font-size:0.8rem; color:var(--gold-light); margin-bottom:0.8rem; font-family:'Noto Sans KR',sans-serif;">🔄 상생 (相生) — 낳음</h4>
+            <p style="font-size:0.78rem; font-family:'Noto Sans KR',sans-serif; font-weight:300; color:rgba(245,240,232,0.6); line-height:1.9;">
+              목 → 화 → 토 → 금 → 수 → 목<br>
+              나무는 불을 살리고,<br>
+              불은 흙을 만들며,<br>
+              흙은 금속을 품고,<br>
+              금속은 물을 흘러내리게 합니다.
+            </p>
+          </div>
+          <div style="padding:1.2rem; border:1px solid rgba(155,35,53,0.25); background:rgba(155,35,53,0.04);">
+            <h4 style="font-size:0.8rem; color:var(--red-light); margin-bottom:0.8rem; font-family:'Noto Sans KR',sans-serif;">⚡ 상극 (相克) — 제어</h4>
+            <p style="font-size:0.78rem; font-family:'Noto Sans KR',sans-serif; font-weight:300; color:rgba(245,240,232,0.6); line-height:1.9;">
+              목 → 토 → 수 → 화 → 금 → 목<br>
+              나무는 흙을 뚫고,<br>
+              흙은 물을 막으며,<br>
+              물은 불을 끄고,<br>
+              불은 금속을 녹입니다.
+            </p>
+          </div>
+        </div>
+
+        <p style="font-size:0.85rem; font-family:'Noto Sans KR',sans-serif; font-weight:300; color:rgba(245,240,232,0.55); line-height:1.8; border-left:2px solid var(--gold); padding-left:1rem;">
+          상생과 상극은 단순한 좋고 나쁨이 아니라, 자연 질서 안에서 서로를 조절하는 균형의 원리입니다. 사주 분석에서는 이 오행의 균형 상태를 가장 중요하게 봅니다.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STEMS & BRANCHES -->
+<section id="stems">
+  <div class="container">
+    <span class="section-tag">Heavenly Stems & Earthly Branches · 기본 기호</span>
+    <h2 class="section-title">천간지지 —<br><em>시간을 읽는 60갑자</em></h2>
+    <div class="divider"></div>
+    <p class="section-body">
+      천간(天干) 10개와 지지(地支) 12개가 결합하여 60갑자를 이룹니다. 이는 사주의 근본 언어로, 각 글자마다 오행·음양·계절의 의미를 담고 있습니다.
+    </p>
+
+    <div class="stems-grid">
+      <div class="stems-panel">
+        <h3>천간 (天干) — 10개</h3>
+        <div class="stems-list">
+          <div class="stem-item w"><span class="stem-element">木+</span><span class="stem-char">甲</span><span class="stem-name">갑</span></div>
+          <div class="stem-item w"><span class="stem-element">木−</span><span class="stem-char">乙</span><span class="stem-name">을</span></div>
+          <div class="stem-item f"><span class="stem-element">火+</span><span class="stem-char">丙</span><span class="stem-name">병</span></div>
+          <div class="stem-item f"><span class="stem-element">火−</span><span class="stem-char">丁</span><span class="stem-name">정</span></div>
+          <div class="stem-item e"><span class="stem-element">土+</span><span class="stem-char">戊</span><span class="stem-name">무</span></div>
+          <div class="stem-item e"><span class="stem-element">土−</span><span class="stem-char">己</span><span class="stem-name">기</span></div>
+          <div class="stem-item m"><span class="stem-element">金+</span><span class="stem-char">庚</span><span class="stem-name">경</span></div>
+          <div class="stem-item m"><span class="stem-element">金−</span><span class="stem-char">辛</span><span class="stem-name">신</span></div>
+          <div class="stem-item wa"><span class="stem-element">水+</span><span class="stem-char">壬</span><span class="stem-name">임</span></div>
+          <div class="stem-item wa"><span class="stem-element">水−</span><span class="stem-char">癸</span><span class="stem-name">계</span></div>
+        </div>
+
+        <div style="margin-top:1.5rem; padding:1rem; border:1px solid rgba(255,255,255,0.06); background:rgba(255,255,255,0.02);">
+          <p style="font-size:0.8rem; font-family:'Noto Sans KR',sans-serif; font-weight:300; color:rgba(245,240,232,0.55); line-height:1.8;">
+            천간은 하늘의 기운을 나타냅니다. 양(+)과 음(−)으로 나뉘며 각각 목·화·토·금·수 오행에 배속됩니다. 사주에서 일간(日干)이 나 자신, 즉 <strong style="color:var(--gold);">일주의 천간</strong>이 됩니다.
+          </p>
+        </div>
+      </div>
+
+      <div class="stems-panel">
+        <h3>지지 (地支) — 12개</h3>
+        <div class="branch-list">
+          <div class="branch-item"><span class="branch-char">子</span><span class="branch-animal">🐭</span><span class="branch-name">자·쥐</span></div>
+          <div class="branch-item"><span class="branch-char">丑</span><span class="branch-animal">🐮</span><span class="branch-name">축·소</span></div>
+          <div class="branch-item"><span class="branch-char">寅</span><span class="branch-animal">🐯</span><span class="branch-name">인·호랑이</span></div>
+          <div class="branch-item"><span class="branch-char">卯</span><span class="branch-animal">🐇</span><span class="branch-name">묘·토끼</span></div>
+          <div class="branch-item"><span class="branch-char">辰</span><span class="branch-animal">🐉</span><span class="branch-name">진·용</span></div>
+          <div class="branch-item"><span class="branch-char">巳</span><span class="branch-animal">🐍</span><span class="branch-name">사·뱀</span></div>
+          <div class="branch-item"><span class="branch-char">午</span><span class="branch-animal">🐴</span><span class="branch-name">오·말</span></div>
+          <div class="branch-item"><span class="branch-char">未</span><span class="branch-animal">🐑</span><span class="branch-name">미·양</span></div>
+          <div class="branch-item"><span class="branch-char">申</span><span class="branch-animal">🐒</span><span class="branch-name">신·원숭이</span></div>
+          <div class="branch-item"><span class="branch-char">酉</span><span class="branch-animal">🐓</span><span class="branch-name">유·닭</span></div>
+          <div class="branch-item"><span class="branch-char">戌</span><span class="branch-animal">🐕</span><span class="branch-name">술·개</span></div>
+          <div class="branch-item"><span class="branch-char">亥</span><span class="branch-animal">🐗</span><span class="branch-name">해·돼지</span></div>
+        </div>
+
+        <div style="margin-top:1.5rem; padding:1rem; border:1px solid rgba(255,255,255,0.06); background:rgba(255,255,255,0.02);">
+          <p style="font-size:0.8rem; font-family:'Noto Sans KR',sans-serif; font-weight:300; color:rgba(245,240,232,0.55); line-height:1.8;">
+            지지는 땅의 기운과 계절·시간을 상징합니다. 각 지지 안에는 <strong style="color:var(--gold);">지장간(支藏干)</strong>이라는 숨겨진 천간들이 들어 있어, 더 깊은 해석의 열쇠가 됩니다.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SAJUPALJJA -->
+<section id="sajupaljja">
+  <div class="container">
+    <span class="section-tag">Four Pillars · 핵심 구조</span>
+    <h2 class="section-title">사주팔자 —<br><em>네 기둥 여덟 글자</em></h2>
+    <div class="divider"></div>
+    <p class="section-body">
+      사주(四柱)란 태어난 연·월·일·시에 해당하는 4개의 기둥이며, 각 기둥이 천간과 지지 두 글자로 이루어져 총 8글자(팔자)가 됩니다.
+    </p>
+
+    <div class="sajupaljja-layout">
+      <!-- Chart demo -->
+      <div>
+        <div class="chart-demo">
+          <div class="chart-row chart-header-row">
+            <div class="chart-label">구분</div>
+            <div class="chart-cell"><span>시주</span></div>
+            <div class="chart-cell"><span>일주</span></div>
+            <div class="chart-cell"><span>월주</span></div>
+            <div class="chart-cell"><span>년주</span></div>
+          </div>
+          <div class="chart-row">
+            <div class="chart-label">천간</div>
+            <div class="chart-cell"><span class="main-char">甲</span><span class="sub-text">갑목</span></div>
+            <div class="chart-cell" style="border-color:rgba(201,151,58,0.5); background:rgba(201,151,58,0.1)"><span class="main-char" style="color:var(--gold)">丁</span><span class="sub-text" style="color:var(--gold)">일간 = 나</span></div>
+            <div class="chart-cell"><span class="main-char">壬</span><span class="sub-text">임수</span></div>
+            <div class="chart-cell"><span class="main-char">甲</span><span class="sub-text">갑목</span></div>
+          </div>
+          <div class="chart-row">
+            <div class="chart-label">지지</div>
+            <div class="chart-cell"><span class="main-char">午</span><span class="sub-text">오화</span></div>
+            <div class="chart-cell"><span class="main-char">亥</span><span class="sub-text">해수</span></div>
+            <div class="chart-cell"><span class="main-char">子</span><span class="sub-text">자수</span></div>
+            <div class="chart-cell"><span class="main-char">辰</span><span class="sub-text">진토</span></div>
+          </div>
+          <div class="chart-row">
+            <div class="chart-label" style="font-size:0.6rem; color:rgba(201,151,58,0.5)">대입</div>
+            <div class="chart-cell"><span class="sub-text">시간</span></div>
+            <div class="chart-cell"><span class="sub-text">생일</span></div>
+            <div class="chart-cell"><span class="sub-text">생월</span></div>
+            <div class="chart-cell"><span class="sub-text">생년</span></div>
+          </div>
+        </div>
+
+        <div style="margin-top:1.5rem; padding:1rem; border-left:3px solid var(--gold); padding-left:1.2rem;">
+          <p style="font-size:0.82rem; font-family:'Noto Sans KR',sans-serif; font-weight:300; color:rgba(245,240,232,0.65); line-height:1.9;">
+            ※ 위 예시 사주에서 <strong style="color:var(--gold)">일간 丁(정화)</strong>가 본인입니다. 명리 분석은 항상 일간을 기준으로 나머지 7글자와의 관계를 살핍니다.
+          </p>
+        </div>
+      </div>
+
+      <!-- Pillar info -->
+      <div>
+        <div class="pillar-info">
+          <div class="info-card">
+            <h4>年柱 — 년주</h4>
+            <p>조상·가문·초년운을 나타냅니다. 1~15세 전후의 환경과 유전적 소질을 봅니다.</p>
+          </div>
+          <div class="info-card">
+            <h4>月柱 — 월주</h4>
+            <p>부모·형제와의 관계, 사회적 환경을 봅니다. 16~30세, 직업적 성향도 드러납니다.</p>
+          </div>
+          <div class="info-card">
+            <h4>日柱 — 일주</h4>
+            <p>일간(天干)은 나 자신, 일지(地支)는 배우자 자리입니다. 31~45세, 결혼과 독립의 시기입니다.</p>
+          </div>
+          <div class="info-card">
+            <h4>時柱 — 시주</h4>
+            <p>자녀·노년을 나타냅니다. 46세 이후와 내면에 숨겨진 기운, 말년의 행복을 봅니다.</p>
+          </div>
+        </div>
+
+        <div style="margin-top:1.5rem; padding:1.5rem; border:1px solid rgba(201,151,58,0.2); background:rgba(201,151,58,0.04);">
+          <h4 style="font-size:0.9rem; color:var(--gold); margin-bottom:0.8rem; font-family:'Noto Sans KR',sans-serif;">십신 (十神) — 나와의 관계</h4>
+          <p style="font-size:0.8rem; font-family:'Noto Sans KR',sans-serif; font-weight:300; color:rgba(245,240,232,0.6); line-height:1.9;">
+            나(일간)를 기준으로 나머지 7글자가 어떤 오행 관계인지에 따라 비겁·식상·재성·관성·인성의 다섯 범주, 음양을 구분하면 총 <strong style="color:var(--gold-light)">열 가지 십신</strong>이 도출됩니다. 이것이 인간관계·직업·건강을 읽는 핵심 언어입니다.
+          </p>
+          <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:0.5rem; margin-top:1rem;">
+            <div style="text-align:center; padding:0.6rem 0.3rem; border:1px solid rgba(255,255,255,0.06);">
+              <div style="font-size:0.85rem; color:var(--rice);">比劫</div>
+              <div style="font-size:0.65rem; font-family:'Noto Sans KR',sans-serif; color:rgba(245,240,232,0.45); margin-top:0.2rem;">형제·동료</div>
+            </div>
+            <div style="text-align:center; padding:0.6rem 0.3rem; border:1px solid rgba(255,255,255,0.06);">
+              <div style="font-size:0.85rem; color:var(--rice);">食傷</div>
+              <div style="font-size:0.65rem; font-family:'Noto Sans KR',sans-serif; color:rgba(245,240,232,0.45); margin-top:0.2rem;">자식·표현</div>
+            </div>
+            <div style="text-align:center; padding:0.6rem 0.3rem; border:1px solid rgba(255,255,255,0.06);">
+              <div style="font-size:0.85rem; color:var(--rice);">財星</div>
+              <div style="font-size:0.65rem; font-family:'Noto Sans KR',sans-serif; color:rgba(245,240,232,0.45); margin-top:0.2rem;">재물·아버지</div>
+            </div>
+            <div style="text-align:center; padding:0.6rem 0.3rem; border:1px solid rgba(255,255,255,0.06);">
+              <div style="font-size:0.85rem; color:var(--rice);">官星</div>
+              <div style="font-size:0.65rem; font-family:'Noto Sans KR',sans-serif; color:rgba(245,240,232,0.45); margin-top:0.2rem;">직위·남편</div>
+            </div>
+            <div style="text-align:center; padding:0.6rem 0.3rem; border:1px solid rgba(255,255,255,0.06);">
+              <div style="font-size:0.85rem; color:var(--rice);">印星</div>
+              <div style="font-size:0.65rem; font-family:'Noto Sans KR',sans-serif; color:rgba(245,240,232,0.45); margin-top:0.2rem;">어머니·학문</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DAEWOON -->
+<section id="daewoon">
+  <div class="container">
+    <span class="section-tag">Fortune Cycles · 시간의 흐름</span>
+    <h2 class="section-title">대운·세운 —<br><em>10년씩 펼쳐지는 운명의 파도</em></h2>
+    <div class="divider"></div>
+    <p class="section-body">
+      사주는 태어날 때 정해진 고정된 틀이고, 대운(大運)과 세운(歲運)은 그 위를 지나가는 시간의 흐름입니다. 같은 사주라도 어떤 운이 오느냐에 따라 삶의 결이 달라집니다.
+    </p>
+
+    <div class="daewoon-track">
+      <div class="daewoon-item">
+        <div class="daewoon-age">3세~</div>
+        <span class="daewoon-stem">癸</span>
+        <span class="daewoon-branch">亥</span>
+        <div class="daewoon-energy">水 강세</div>
+      </div>
+      <div class="daewoon-item">
+        <div class="daewoon-age">13세~</div>
+        <span class="daewoon-stem">壬</span>
+        <span class="daewoon-branch">戌</span>
+        <div class="daewoon-energy">土水 교차</div>
+      </div>
+      <div class="daewoon-item">
+        <div class="daewoon-age">23세~</div>
+        <span class="daewoon-stem">辛</span>
+        <span class="daewoon-branch">酉</span>
+        <div class="daewoon-energy">金 강세</div>
+      </div>
+      <div class="daewoon-item highlight">
+        <div class="daewoon-age">33세~</div>
+        <span class="daewoon-stem">庚</span>
+        <span class="daewoon-branch">申</span>
+        <div class="daewoon-energy">金 절정</div>
+      </div>
+      <div class="daewoon-item">
+        <div class="daewoon-age">43세~</div>
+        <span class="daewoon-stem">己</span>
+        <span class="daewoon-branch">未</span>
+        <div class="daewoon-energy">土 전환</div>
+      </div>
+      <div class="daewoon-item">
+        <div class="daewoon-age">53세~</div>
+        <span class="daewoon-stem">戊</span>
+        <span class="daewoon-branch">午</span>
+        <div class="daewoon-energy">火土 기운</div>
+      </div>
+      <div class="daewoon-item">
+        <div class="daewoon-age">63세~</div>
+        <span class="daewoon-stem">丁</span>
+        <span class="daewoon-branch">巳</span>
+        <div class="daewoon-energy">火 강세</div>
+      </div>
+      <div class="daewoon-item">
+        <div class="daewoon-age">73세~</div>
+        <span class="daewoon-stem">丙</span>
+        <span class="daewoon-branch">辰</span>
+        <div class="daewoon-energy">火土 완숙</div>
+      </div>
+    </div>
+
+    <div class="daewoon-desc">
+      <div class="desc-item">
+        <h4>대운 (大運)</h4>
+        <p>10년 단위로 바뀌는 큰 흐름입니다. 월주를 기준으로 산출하며, 남녀·음양에 따라 순행·역행이 결정됩니다. 인생의 큰 방향성을 봅니다.</p>
+      </div>
+      <div class="desc-item">
+        <h4>세운 (歲運)</h4>
+        <p>매년 바뀌는 한 해의 운입니다. 그 해의 간지가 사주와 어떤 합충형파해를 이루는지 분석합니다. 구체적인 사건과 시기를 예측합니다.</p>
+      </div>
+      <div class="desc-item">
+        <h4>월운·일운 (月·日運)</h4>
+        <p>월별·일별로 변화하는 세밀한 흐름입니다. 대운과 세운의 기반 위에서 더 정확한 시기를 특정할 때 사용합니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TWELVE PALACES -->
+<section id="palaces">
+  <div class="container">
+    <span class="section-tag">Twelve Palaces · 삶의 영역</span>
+    <h2 class="section-title">십이궁 —<br><em>삶의 열두 영역</em></h2>
+    <div class="divider"></div>
+    <p class="section-body">
+      명리학에서는 삶의 각 영역을 열두 궁(宮)으로 나누어 분석합니다. 각 궁에 어떤 오행과 십신이 자리하느냐에 따라 그 영역의 길흉이 달라집니다.
+    </p>
+
+    <div class="palace-grid">
+      <div class="palace-cell">
+        <div class="palace-num">01</div>
+        <div class="palace-name">命宮 명궁</div>
+        <div class="palace-desc">본인의 타고난 기질, 체질, 수명</div>
+      </div>
+      <div class="palace-cell">
+        <div class="palace-num">02</div>
+        <div class="palace-name">財帛宮 재백궁</div>
+        <div class="palace-desc">재물 취득 방식, 재운의 강약</div>
+      </div>
+      <div class="palace-cell">
+        <div class="palace-num">03</div>
+        <div class="palace-name">兄弟宮 형제궁</div>
+        <div class="palace-desc">형제·친구·동료와의 인연</div>
+      </div>
+      <div class="palace-cell">
+        <div class="palace-num">04</div>
+        <div class="palace-name">田宅宮 전택궁</div>
+        <div class="palace-desc">부동산·주거환경·가정환경</div>
+      </div>
+      <div class="palace-cell">
+        <div class="palace-num">05</div>
+        <div class="palace-name">子女宮 자녀궁</div>
+        <div class="palace-desc">자녀 수, 자녀와의 인연</div>
+      </div>
+      <div class="palace-cell">
+        <div class="palace-num">06</div>
+        <div class="palace-name">奴僕宮 노복궁</div>
+        <div class="palace-desc">부하·직원과의 관계</div>
+      </div>
+      <div class="palace-cell">
+        <div class="palace-num">07</div>
+        <div class="palace-name">妻妾宮 처첩궁</div>
+        <div class="palace-desc">배우자의 인연과 결혼운</div>
+      </div>
+      <div class="palace-cell">
+        <div class="palace-num">08</div>
+        <div class="palace-name">疾厄宮 질액궁</div>
+        <div class="palace-desc">건강·질병·사고의 유형</div>
+      </div>
+      <div class="palace-cell">
+        <div class="palace-num">09</div>
+        <div class="palace-name">遷移宮 천이궁</div>
+        <div class="palace-desc">이사·해외·여행·이동의 운</div>
+      </div>
+      <div class="palace-cell">
+        <div class="palace-num">10</div>
+        <div class="palace-name">官祿宮 관록궁</div>
+        <div class="palace-desc">직업·명예·사회적 지위</div>
+      </div>
+      <div class="palace-cell">
+        <div class="palace-num">11</div>
+        <div class="palace-name">福德宮 복덕궁</div>
+        <div class="palace-desc">정신적 행복, 복의 크기</div>
+      </div>
+      <div class="palace-cell">
+        <div class="palace-num">12</div>
+        <div class="palace-name">父母宮 부모궁</div>
+        <div class="palace-desc">부모와의 인연, 조상의 음덕</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GLOSSARY -->
+<section id="glossary">
+  <div class="container">
+    <span class="section-tag">Glossary · 용어</span>
+    <h2 class="section-title">핵심 용어 사전</h2>
+    <div class="divider"></div>
+
+    <div class="glossary-list">
+      <div class="glossary-item">
+        <span class="glossary-term">命理學</span>
+        <span class="glossary-def">사주팔자를 분석하여 운명을 연구하는 동양 철학 체계</span>
+      </div>
+      <div class="glossary-item">
+        <span class="glossary-term">日干</span>
+        <span class="glossary-def">일주의 천간. 나 자신을 상징하는 글자</span>
+      </div>
+      <div class="glossary-item">
+        <span class="glossary-term">用神</span>
+        <span class="glossary-def">사주에서 가장 필요한 기운. 운의 길흉 판단 기준</span>
+      </div>
+      <div class="glossary-item">
+        <span class="glossary-term">忌神</span>
+        <span class="glossary-def">사주에 해로운 기운. 용신의 반대</span>
+      </div>
+      <div class="glossary-item">
+        <span class="glossary-term">合(합)</span>
+        <span class="glossary-def">두 글자가 서로 결합하여 새로운 오행으로 변하는 것</span>
+      </div>
+      <div class="glossary-item">
+        <span class="glossary-term">冲(충)</span>
+        <span class="glossary-def">서로 충돌하여 변화와 이동을 일으키는 관계</span>
+      </div>
+      <div class="glossary-item">
+        <span class="glossary-term">刑(형)</span>
+        <span class="glossary-def">세 지지가 서로 해치며 갈등·법적 문제를 유발</span>
+      </div>
+      <div class="glossary-item">
+        <span class="glossary-term">破(파)</span>
+        <span class="glossary-def">두 지지가 서로 깨뜨려 파괴·손실을 만드는 관계</span>
+      </div>
+      <div class="glossary-item">
+        <span class="glossary-term">比肩</span>
+        <span class="glossary-def">일간과 같은 오행·같은 음양. 형제·경쟁자를 의미</span>
+      </div>
+      <div class="glossary-item">
+        <span class="glossary-term">劫財</span>
+        <span class="glossary-def">일간과 같은 오행·다른 음양. 경쟁·탈취의 기운</span>
+      </div>
+      <div class="glossary-item">
+        <span class="glossary-term">食神</span>
+        <span class="glossary-def">일간이 생하는 같은 음양. 재능·표현·자식의 기운</span>
+      </div>
+      <div class="glossary-item">
+        <span class="glossary-term">傷官</span>
+        <span class="glossary-def">일간이 생하는 다른 음양. 창의성·반항·예술</span>
+      </div>
+      <div class="glossary-item">
+        <span class="glossary-term">偏財</span>
+        <span class="glossary-def">일간이 극하는 같은 음양. 투기·아버지·애인</span>
+      </div>
+      <div class="glossary-item">
+        <span class="glossary-term">正財</span>
+        <span class="glossary-def">일간이 극하는 다른 음양. 정직한 재물·배우자</span>
+      </div>
+      <div class="glossary-item">
+        <span class="glossary-term">偏官</span>
+        <span class="glossary-def">일간을 극하는 같은 음양. 권력·스트레스·편관살</span>
+      </div>
+      <div class="glossary-item">
+        <span class="glossary-term">正官</span>
+        <span class="glossary-def">일간을 극하는 다른 음양. 명예·직위·남편</span>
+      </div>
+      <div class="glossary-item">
+        <span class="glossary-term">偏印</span>
+        <span class="glossary-def">일간을 생하는 같은 음양. 편중된 학문·종교·예술</span>
+      </div>
+      <div class="glossary-item">
+        <span class="glossary-term">正印</span>
+        <span class="glossary-def">일간을 생하는 다른 음양. 학문·어머니·자격증</span>
+      </div>
+      <div class="glossary-item">
+        <span class="glossary-term">地藏干</span>
+        <span class="glossary-def">지지 속에 숨겨진 천간. 내면·잠재력을 봄</span>
+      </div>
+      <div class="glossary-item">
+        <span class="glossary-term">身强/身弱</span>
+        <span class="glossary-def">일간의 힘이 강한지 약한지. 용신 도출의 첫 단계</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">命理</div>
+  <div class="footer-ornament">☰ ☱ ☲ ☳ ☷ ☵ ☴ ☶</div>
+  <p class="footer-text">
+    사주명리학 기초 가이드 · Four Pillars of Destiny<br>
+    본 사이트는 교육·연구 목적으로 제작되었습니다<br><br>
+    © 2025 sechuh-pixel · GitHub Pages
+  </p>
+</footer>
+
+<script>
+  // Intersection Observer for fade-in animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.element-card, .stem-item, .branch-item, .palace-cell, .daewoon-item, .glossary-item, .info-card, .desc-item').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(16px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    observer.observe(el);
+  });
+
+  // Add staggered delays to grid items
+  document.querySelectorAll('.five-elements .element-card').forEach((el, i) => {
+    el.style.transitionDelay = `${i * 0.08}s`;
+  });
+  document.querySelectorAll('.palace-grid .palace-cell').forEach((el, i) => {
+    el.style.transitionDelay = `${i * 0.05}s`;
+  });
+  document.querySelectorAll('.stems-list .stem-item').forEach((el, i) => {
+    el.style.transitionDelay = `${i * 0.04}s`;
+  });
+  document.querySelectorAll('.branch-list .branch-item').forEach((el, i) => {
+    el.style.transitionDelay = `${i * 0.04}s`;
+  });
+</script>
+
+</body>
+</html>
